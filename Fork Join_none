@@ -1,0 +1,25 @@
+What “parent’s scope” means
+
+Parent process = the initial block that contains the for loop.
+
+The loop variable i is declared in the parent’s block:
+
+initial begin
+  for (int i = 0; i <= 5; i++) begin
+    fork
+      $display("%0d %0t", i, $time); // <-- this code runs in a *child* process
+    join_none
+  end
+end
+Inside the fork body (the child process), there is no local i.
+SystemVerilog does lexical name lookup: it searches the current block, then enclosing blocks.
+Since the child doesn’t have its own i, it resolves to the i in the parent’s block.
+
+“Reads i” = uses the current value of the parent’s i
+
+The $display expression is evaluated when the child runs.
+
+Because i is the same variable the parent is incrementing, the child sees whatever value i has at that instant.
+
+With join_none and no delays, the parent can finish the whole loop (driving i to 6) before the children actually evaluate $display.
+⇒ Each child’s $display then reads i == 6.
