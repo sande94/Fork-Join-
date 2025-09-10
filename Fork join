@@ -1,0 +1,28 @@
+initial begin
+  for (int i = 0; i <= 5; i++) begin
+    fork
+      $display("%0d %0t", i, $time); // child process
+    join                              // parent waits for this child to finish
+  end
+end
+What happens (step-by-step at t=0)
+
+Parent = the initial process; child = the $display process created by fork.
+
+Iteration i = 0:
+
+Parent spawns the child (still at t=0, no delay anywhere).
+
+Because of join, the parent blocks until the child finishes.
+
+Child immediately runs $display, evaluates i from the parent’s scope (value is 0 right now), prints "0 0", then exits.
+
+Parent unblocks, increments i to 1, and repeats.
+
+This repeats for i = 1..5. There’s never any time advance (no #/@), so all prints are at t=0, in order 0..5.
+
+Why the child sees 0..5 (not 6)
+
+The child does read i from the parent’s scope (same variable), but with join the parent cannot advance the loop to the next i until the child finishes.
+
+So, at the moment each child evaluates $display, the parent’s i is still the current iteration value (0, then 1, …, 5).
